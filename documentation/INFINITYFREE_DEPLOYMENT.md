@@ -1,0 +1,205 @@
+# InfinityFree Deployment Guide
+
+This project is designed as plain PHP + MySQL so it can be uploaded directly to shared hosting. No Composer, Artisan, npm, Node.js, SSH, cron job, queue worker or terminal command is required on the server.
+
+## Part A — Create the hosting account
+1. Sign in to InfinityFree.
+2. Create a free hosting account.
+3. Select a free subdomain or attach your own domain.
+4. Wait for the hosting account to become active.
+5. Open its control panel.
+
+## Part B — Create the MySQL database
+1. In the hosting control panel, open **MySQL Databases**.
+2. Create a database.
+3. Copy and save the exact values shown for:
+   - MySQL hostname
+   - Database name
+   - Database username
+   - Database password
+4. Do not assume the hostname is `localhost`. Use the exact hostname shown by InfinityFree, commonly beginning with `sql`.
+5. Open phpMyAdmin from the same hosting control panel.
+6. Select the database you created.
+7. Open **Import**.
+8. Select `database/infinityfree.sql` from this project.
+9. Start the import.
+10. Confirm the tables were created.
+
+InfinityFree free databases are generally intended to be accessed by PHP scripts hosted in the same hosting account or through the provided phpMyAdmin. Do not rely on connecting from desktop MySQL Workbench.
+
+## Part C — Configure the application
+Open `config/database.php` before uploading and replace only the connection values:
+
+```php
+return [
+    'host' => 'YOUR_INFINITYFREE_MYSQL_HOST',
+    'port' => '3306',
+    'dbname' => 'YOUR_FULL_DATABASE_NAME',
+    'username' => 'YOUR_DATABASE_USERNAME',
+    'password' => 'YOUR_DATABASE_PASSWORD',
+    'charset' => 'utf8mb4',
+];
+```
+
+Important:
+- The database name may include your account prefix.
+- The username may also include your account prefix.
+- Use the hosting database password, not your InfinityFree website login unless the panel explicitly shows they are the same.
+- Keep `config/app.php` set to `'environment' => 'production'`.
+- Leave `base_url` empty unless automatic detection fails.
+
+Never upload screenshots or documentation containing the real database password.
+
+## Part D — Upload to `htdocs`
+
+### Method 1: Online File Manager
+1. Open the File Manager from the hosting account.
+2. Open the `htdocs` folder for the correct domain.
+3. Remove the default placeholder file if present.
+4. Upload the contents of `dh-motorsport-workshop-finder`, not an extra parent folder.
+5. Ensure `index.php` is directly inside `htdocs`.
+
+Correct:
+
+```text
+htdocs/index.php
+htdocs/config/database.php
+htdocs/admin/dashboard.php
+htdocs/customer/dashboard.php
+htdocs/assets/css/app.css
+```
+
+Incorrect:
+
+```text
+htdocs/dh-motorsport-workshop-finder/dh-motorsport-workshop-finder/index.php
+```
+
+### Method 2: FileZilla FTP
+1. Open the account's FTP details.
+2. Copy the FTP hostname, username and password.
+3. In FileZilla Site Manager, create a new site.
+4. Protocol: FTP.
+5. Host: the provided FTP hostname.
+6. Port: use the port shown in the panel, normally 21.
+7. Logon type: Normal.
+8. Enter the FTP username and password.
+9. Connect.
+10. Open `htdocs` on the remote side.
+11. Upload all project contents.
+
+FTP is usually more reliable for many files than a browser file manager.
+
+## Part E — Confirm protected files
+The root `.htaccess` blocks direct web access to:
+- `config`
+- `includes`
+- `database`
+- `documentation`
+- hidden files
+- SQL and Markdown files
+
+The `uploads/.htaccess` blocks PHP-like files from being executed in the upload folder.
+
+## Part F — Test the deployed site
+Test these in order:
+- Homepage opens over HTTPS
+- CSS and JavaScript load
+- Search returns workshops
+- Map loads, while the list remains usable if it does not
+- Registration works
+- Customer login works
+- Admin login works
+- Vehicle CRUD works
+- Workshop details open
+- Available booking slots load
+- Booking submission works
+- Admin status update works
+- Demo payment works
+- Receipt opens and prints
+- Image upload works
+- Review submission and moderation work
+- Logout works
+
+## Part G — HTTPS / SSL
+1. Open InfinityFree's SSL certificate tool for the domain.
+2. Request or install the offered free certificate.
+3. Follow the certificate instructions shown for that domain.
+4. Wait for DNS/certificate activation when required.
+5. Open the site using `https://`.
+6. Check that browser developer tools show no mixed-content errors.
+
+The application automatically marks its session cookie as secure when HTTPS is detected.
+
+## Common InfinityFree problems
+
+### 403 Forbidden
+- Confirm files are inside the correct `htdocs`.
+- Confirm `index.php` exists directly in that folder.
+- Check that files were not uploaded to a protected system folder.
+- Review `.htaccess` for accidental edits.
+
+### 404 Not Found
+- Check for an unnecessary nested project folder.
+- Confirm filename letter case. Linux hosting is case-sensitive.
+- Use links generated by the application rather than typing guessed paths.
+
+### 500 Internal Server Error
+- Restore the original `.htaccess` from the ZIP.
+- Confirm PHP files were uploaded completely.
+- Check the hosting error log when available.
+- Temporarily remove unsupported custom `.htaccess` edits.
+- Do not enable development error output on a public site.
+
+### Database connection failed
+- Do not use `localhost` unless the panel explicitly tells you to.
+- Copy the exact MySQL hostname.
+- Copy the full database name and username, including account prefixes.
+- Confirm the SQL import succeeded.
+
+### Access denied for database user
+One or more database credentials are incorrect. Recopy all values from the MySQL Databases page.
+
+### White screen
+- Check the error log.
+- Re-upload the affected PHP file.
+- Locally run PHP syntax checks before uploading.
+- Ensure the hosting PHP version is compatible with PHP 8 syntax.
+
+### CSS or JavaScript not loading
+- Confirm `assets` was uploaded.
+- Confirm filename case.
+- Clear browser cache.
+- Open the failed asset URL shown in browser developer tools.
+
+### Images not displaying
+- Confirm `uploads/workshops` exists.
+- Confirm uploaded files are below the hosting file-size limit.
+- Use JPG, PNG or WEBP.
+- Do not upload executable files to `uploads`.
+
+### Session/login problems
+- Use HTTPS consistently.
+- Clear cookies for the site.
+- Confirm the browser accepts cookies.
+- Do not alternate between different subdomains while testing.
+
+### SQL import too large
+The included database is intentionally compact. If you later create a very large backup, split it into schema and data sections and import them separately.
+
+### Browser/API requests blocked
+InfinityFree free hosting may apply browser security rules. The core search and booking pages work through normal browser navigation. The included same-origin Fetch requests are for small UI improvements only.
+
+## Production checklist
+- Change demo passwords.
+- Replace sample workshop data with real, authorized information.
+- Do not claim sample ratings are live external reviews.
+- Keep database credentials private.
+- Back up files and MySQL regularly.
+- Review uploads and logs.
+- Use a real payment gateway only after implementing its official server-side security requirements.
+
+
+## Google Places API on InfinityFree
+
+The live workshop search makes outbound HTTPS requests from PHP, which InfinityFree states is supported. Configure the restricted Places API (New) key in `config/google_places.php`. Do not expose the key in JavaScript or a public repository. Review `GOOGLE_PLACES_SETUP.md` before deployment.

@@ -1,0 +1,29 @@
+# Private configuration and credentials
+config/database.php
+config/google_places.php
+.env
+.env.*
+
+# Local and production database exports
+database/dh_motorsport_latest.sql
+database/*backup*.sql
+database/*export*.sql
+
+# Runtime uploads
+uploads/workshops/*
+!uploads/workshops/.gitkeep
+
+# Logs and temporary files
+*.log
+*.tmp
+*.cache
+*.zip
+*.sha256
+
+# Editor settings
+.vscode/
+.idea/
+
+# Operating-system files
+Thumbs.db
+.DS_Store
