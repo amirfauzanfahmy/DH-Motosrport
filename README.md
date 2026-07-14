@@ -1,6 +1,14 @@
-# DH Motorsport Malaysia Workshop Finder
+# DH Motorsport Workshop Finder
 
-A responsive, accessible plain PHP 8.1+ and MySQL workshop discovery and appointment-request system designed for XAMPP and InfinityFree.
+A Malaysian automotive workshop finder and appointment management system built with PHP, MySQL, Google Places API, Bootstrap, and JavaScript.
+
+## 🌐 Live Website
+
+You can view and test the deployed website here:
+
+### [Open DH Motorsport Workshop Finder](https://dhmotorsport.infinityfreeapp.com/)
+
+> The live website allows visitors to explore the system without installing XAMPP or setting up the database locally.
 
 ## Public search flow
 
